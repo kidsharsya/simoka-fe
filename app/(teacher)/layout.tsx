@@ -12,6 +12,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -48,10 +49,10 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <Sidebar role="TEACHER" />
-      <div className="ml-64">
-        <Header username={user.username} role={user.role} />
-        <main className="p-6">{children}</main>
+      <Sidebar role="TEACHER" open={sidebarOpen} onOpenChange={setSidebarOpen} />
+      <div className="md:ml-64">
+        <Header username={user.username} fullName={user.full_name} role={user.role} onMenuClick={() => setSidebarOpen(true)} />
+        <main className="p-4 md:p-6">{children}</main>
       </div>
     </div>
   );
