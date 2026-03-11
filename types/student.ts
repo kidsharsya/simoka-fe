@@ -9,6 +9,8 @@ export interface Student {
   gender: Gender;
   birth_date: string;
   is_active: boolean;
+  has_face_template?: boolean;
+  face_template_count?: number;
 }
 
 export interface CreateStudentPayload {
@@ -21,22 +23,15 @@ export interface CreateStudentPayload {
 }
 
 export interface UpdateStudentPayload {
-  school_id: string;
-  class_id: string;
-  full_name: string;
-  nisn: string;
-  gender: Gender;
-  birth_date: string;
-  is_active: boolean;
+  school_id?: string;
+  class_id?: string;
+  full_name?: string;
+  nisn?: string;
+  gender?: Gender;
+  birth_date?: string;
+  is_active?: boolean;
 }
 
-export interface PaginatedResponse<T> {
-  items: T[];
-  total: number;
-  limit: number;
-  offset: number;
-}
-
-export function getGenderLabel(gender: Gender): string {
+export function getGenderLabel(gender: Gender | string): string {
   return gender === 'L' ? 'Laki-laki' : 'Perempuan';
 }

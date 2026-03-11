@@ -1,27 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { User, UserRole } from '@/data/users';
+import { User, UserRole, CreateUserPayload, UpdateUserPayload } from '@/types/user';
 import { School } from '@/types/school';
-import { CreateUserPayload } from '@/types/user';
 
 interface UserFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
   schools: School[];
-  onSubmit: (data: CreateUserPayload) => void;
+  onCreateSubmit: (data: CreateUserPayload) => void;
+  onEditSubmit: (data: UpdateUserPayload) => void;
+  loading?: boolean;
 }
 
 const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
   { value: 'SUPER_ADMIN', label: 'Super Admin' },
-  { value: 'ADMIN_SCHOOL', label: 'Admin Sekolah' },
+  { value: 'SCHOOL_ADMIN', label: 'Admin Sekolah' },
   { value: 'TEACHER', label: 'Guru' },
 ];
 
@@ -40,7 +41,7 @@ interface FormErrors {
   school_id?: string;
 }
 
-export function UserFormDialog({ open, onOpenChange, user, schools, onSubmit }: UserFormDialogProps) {
+export function UserFormDialog({ open, onOpenChange, user, schools, onCreateSubmit, onEditSubmit, loading }: UserFormDialogProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -52,26 +53,22 @@ export function UserFormDialog({ open, onOpenChange, user, schools, onSubmit }: 
   const [errors, setErrors] = useState<FormErrors>({});
 
   const isEdit = user !== null;
-  const needsSchool = role === 'ADMIN_SCHOOL' || role === 'TEACHER';
+  const needsSchool = role === 'SCHOOL_ADMIN' || role === 'TEACHER';
 
-  function resetForm() {
-    setFullName(user?.full_name ?? '');
-    setEmail(user?.email ?? '');
-    setPassword('');
-    setConfirmPassword('');
-    setShowPassword(false);
-    setShowConfirmPassword(false);
-    setRole(user?.role ?? '');
-    setSchoolId(user?.school_id ?? '');
-    setErrors({});
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      resetForm();
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFullName(user?.full_name ?? '');
+      setEmail(user?.email ?? '');
+      setPassword('');
+      setConfirmPassword('');
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setRole(user?.role ?? '');
+      setSchoolId(user?.school_id ?? '');
+      setErrors({});
     }
-    onOpenChange(nextOpen);
-  }
+  }, [open, user]);
 
   function handleRoleChange(value: string) {
     const newRole = value as UserRole;
@@ -139,19 +136,28 @@ export function UserFormDialog({ open, onOpenChange, user, schools, onSubmit }: 
 
     if (!validate()) return;
 
-    onSubmit({
-      full_name: fullName.trim(),
-      email: email.trim(),
-      password: password,
-      role: role as UserRole,
-      school_id: needsSchool ? schoolId : null,
-    });
-
-    handleOpenChange(false);
+    if (isEdit) {
+      const payload: UpdateUserPayload = {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        role: role as UserRole,
+        school_id: needsSchool ? schoolId : null,
+      };
+      if (password) payload.password = password;
+      onEditSubmit(payload);
+    } else {
+      onCreateSubmit({
+        full_name: fullName.trim(),
+        email: email.trim(),
+        password: password,
+        role: role as UserRole,
+        school_id: needsSchool ? schoolId : null,
+      });
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Pengguna' : 'Tambah Pengguna'}</DialogTitle>
@@ -248,10 +254,12 @@ export function UserFormDialog({ open, onOpenChange, user, schools, onSubmit }: 
           )}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
-            <Button type="submit">{isEdit ? 'Simpan Perubahan' : 'Tambah Pengguna'}</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Pengguna'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

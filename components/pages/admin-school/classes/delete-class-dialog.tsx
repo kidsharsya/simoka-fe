@@ -9,14 +9,14 @@ interface DeleteClassDialogProps {
   onOpenChange: (open: boolean) => void;
   classData: Class | null;
   onConfirm: (classId: string) => void;
+  loading?: boolean;
 }
 
-export function DeleteClassDialog({ open, onOpenChange, classData, onConfirm }: DeleteClassDialogProps) {
+export function DeleteClassDialog({ open, onOpenChange, classData, onConfirm, loading }: DeleteClassDialogProps) {
   if (!classData) return null;
 
   function handleConfirm() {
     onConfirm(classData!.class_id);
-    onOpenChange(false);
   }
 
   return (
@@ -33,8 +33,8 @@ export function DeleteClassDialog({ open, onOpenChange, classData, onConfirm }: 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
-            Hapus
+          <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+            {loading ? 'Menghapus...' : 'Hapus'}
           </Button>
         </DialogFooter>
       </DialogContent>

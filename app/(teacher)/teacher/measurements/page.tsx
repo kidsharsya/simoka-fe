@@ -171,7 +171,9 @@ export default function MeasurementPage() {
                     <div key={device.device_id} className="flex items-center justify-between rounded-lg border p-3">
                       <div>
                         <p className="text-sm font-medium">{device.name}</p>
-                        <p className="text-muted-foreground text-xs">Terakhir aktif: {new Date(device.last_seen).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+                        <p className="text-muted-foreground text-xs">
+                          Terakhir aktif: {device.last_seen ? new Date(device.last_seen).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </p>
                       </div>
                       {device.status === 'ONLINE' ? (
                         <Badge variant="default" className="bg-green-600 hover:bg-green-700">

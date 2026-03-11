@@ -13,9 +13,10 @@ interface SchoolFormDialogProps {
   onOpenChange: (open: boolean) => void;
   school: School | null;
   onSubmit: (data: CreateSchoolPayload) => void;
+  loading?: boolean;
 }
 
-export function SchoolFormDialog({ open, onOpenChange, school, onSubmit }: SchoolFormDialogProps) {
+export function SchoolFormDialog({ open, onOpenChange, school, onSubmit, loading }: SchoolFormDialogProps) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [errors, setErrors] = useState<{ name?: string; address?: string }>({});
@@ -54,8 +55,6 @@ export function SchoolFormDialog({ open, onOpenChange, school, onSubmit }: Schoo
       name: name.trim(),
       address: address.trim(),
     });
-
-    onOpenChange(false);
   }
 
   return (
@@ -83,7 +82,9 @@ export function SchoolFormDialog({ open, onOpenChange, school, onSubmit }: Schoo
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
-            <Button type="submit">{isEdit ? 'Simpan Perubahan' : 'Tambah Sekolah'}</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Sekolah'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

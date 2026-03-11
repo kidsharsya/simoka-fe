@@ -2,6 +2,7 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 import { Student } from '@/types/student';
 
 interface DeleteStudentDialogProps {
@@ -9,14 +10,14 @@ interface DeleteStudentDialogProps {
   onOpenChange: (open: boolean) => void;
   student: Student | null;
   onConfirm: (studentId: string) => void;
+  loading?: boolean;
 }
 
-export function DeleteStudentDialog({ open, onOpenChange, student, onConfirm }: DeleteStudentDialogProps) {
+export function DeleteStudentDialog({ open, onOpenChange, student, onConfirm, loading }: DeleteStudentDialogProps) {
   if (!student) return null;
 
   function handleConfirm() {
     onConfirm(student!.student_id);
-    onOpenChange(false);
   }
 
   return (
@@ -33,7 +34,8 @@ export function DeleteStudentDialog({ open, onOpenChange, student, onConfirm }: 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
+          <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+            {loading && <Loader2 className="size-4 animate-spin" />}
             Hapus
           </Button>
         </DialogFooter>

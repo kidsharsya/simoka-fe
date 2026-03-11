@@ -9,9 +9,10 @@ interface DeleteSchoolDialogProps {
   onOpenChange: (open: boolean) => void;
   school: School | null;
   onConfirm: (schoolId: string) => void;
+  loading?: boolean;
 }
 
-export function DeleteSchoolDialog({ open, onOpenChange, school, onConfirm }: DeleteSchoolDialogProps) {
+export function DeleteSchoolDialog({ open, onOpenChange, school, onConfirm, loading }: DeleteSchoolDialogProps) {
   if (!school) return null;
 
   function handleConfirm() {
@@ -33,8 +34,8 @@ export function DeleteSchoolDialog({ open, onOpenChange, school, onConfirm }: De
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
-            Hapus
+          <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+            {loading ? 'Menghapus...' : 'Hapus'}
           </Button>
         </DialogFooter>
       </DialogContent>

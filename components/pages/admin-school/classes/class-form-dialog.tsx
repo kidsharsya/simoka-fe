@@ -1,21 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { User } from '@/data/users';
-import { Class, CreateClassPayload } from '@/types/class';
+import { User } from '@/types/user';
+import { Class, CreateClassPayload, UpdateClassPayload } from '@/types/class';
 
 interface ClassFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   classData: Class | null;
-  schoolId: string;
   teachers: User[];
-  onSubmit: (data: CreateClassPayload) => void;
+  onCreateSubmit: (data: CreateClassPayload) => void;
+  onEditSubmit: (data: UpdateClassPayload) => void;
+  loading?: boolean;
 }
 
 interface FormErrors {
@@ -25,7 +26,7 @@ interface FormErrors {
 
 const NO_TEACHER_VALUE = '__none__';
 
-export function ClassFormDialog({ open, onOpenChange, classData, schoolId, teachers, onSubmit }: ClassFormDialogProps) {
+export function ClassFormDialog({ open, onOpenChange, classData, teachers, onCreateSubmit, onEditSubmit, loading }: ClassFormDialogProps) {
   const [name, setName] = useState('');
   const [academicYear, setAcademicYear] = useState('');
   const [teacherId, setTeacherId] = useState<string>(NO_TEACHER_VALUE);
@@ -33,19 +34,15 @@ export function ClassFormDialog({ open, onOpenChange, classData, schoolId, teach
 
   const isEdit = classData !== null;
 
-  function resetForm() {
-    setName(classData?.name ?? '');
-    setAcademicYear(classData?.academic_year ?? '2025/2026');
-    setTeacherId(classData?.homeroom_teacher_id ?? NO_TEACHER_VALUE);
-    setErrors({});
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      resetForm();
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setName(classData?.name ?? '');
+      setAcademicYear(classData?.academic_year ?? '2025/2026');
+      setTeacherId(classData?.homeroom_teacher_id ?? NO_TEACHER_VALUE);
+      setErrors({});
     }
-    onOpenChange(nextOpen);
-  }
+  }, [open, classData]);
 
   function validate(): boolean {
     const newErrors: FormErrors = {};
@@ -67,18 +64,24 @@ export function ClassFormDialog({ open, onOpenChange, classData, schoolId, teach
 
     if (!validate()) return;
 
-    onSubmit({
-      school_id: schoolId,
-      homeroom_teacher_id: teacherId === NO_TEACHER_VALUE ? null : teacherId,
-      name: name.trim(),
-      academic_year: academicYear.trim(),
-    });
-
-    handleOpenChange(false);
+    if (isEdit) {
+      onEditSubmit({
+        homeroom_teacher_id: teacherId === NO_TEACHER_VALUE ? null : teacherId,
+        name: name.trim(),
+        academic_year: academicYear.trim(),
+      });
+    } else {
+      onCreateSubmit({
+        school_id: '',
+        homeroom_teacher_id: teacherId === NO_TEACHER_VALUE ? null : teacherId,
+        name: name.trim(),
+        academic_year: academicYear.trim(),
+      });
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Kelas' : 'Tambah Kelas'}</DialogTitle>
@@ -107,7 +110,7 @@ export function ClassFormDialog({ open, onOpenChange, classData, schoolId, teach
               <SelectContent>
                 <SelectItem value={NO_TEACHER_VALUE}>Tidak ada</SelectItem>
                 {teachers.map((teacher) => (
-                  <SelectItem key={teacher.id} value={teacher.id}>
+                  <SelectItem key={teacher.user_id} value={teacher.user_id}>
                     {teacher.full_name}
                   </SelectItem>
                 ))}
@@ -116,10 +119,12 @@ export function ClassFormDialog({ open, onOpenChange, classData, schoolId, teach
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
-            <Button type="submit">{isEdit ? 'Simpan Perubahan' : 'Tambah Kelas'}</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Kelas'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -5,11 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Student, getGenderLabel } from '@/types/student';
-import { FaceTemplate } from '@/types/face-template';
 
 interface StudentTableProps {
   students: Student[];
-  faceTemplates: FaceTemplate[];
   offset: number;
   onEdit: (student: Student) => void;
   onDelete: (student: Student) => void;
@@ -20,11 +18,7 @@ function formatDate(dateStr: string): string {
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function hasFaceTemplate(studentId: string, templates: FaceTemplate[]): boolean {
-  return templates.some((t) => t.student_id === studentId && t.is_active);
-}
-
-export function StudentTable({ students, faceTemplates, offset, onEdit, onDelete }: StudentTableProps) {
+export function StudentTable({ students, offset, onEdit, onDelete }: StudentTableProps) {
   if (students.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -57,9 +51,9 @@ export function StudentTable({ students, faceTemplates, offset, onEdit, onDelete
               <TableCell className="text-muted-foreground">{getGenderLabel(student.gender)}</TableCell>
               <TableCell className="text-muted-foreground">{formatDate(student.birth_date)}</TableCell>
               <TableCell className="text-center">
-                {hasFaceTemplate(student.student_id, faceTemplates) ? (
+                {student.has_face_template ? (
                   <Badge variant="default" className="bg-green-600 hover:bg-green-700">
-                    Terdaftar
+                    Terdaftar{student.face_template_count ? ` (${student.face_template_count})` : ''}
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="text-muted-foreground">

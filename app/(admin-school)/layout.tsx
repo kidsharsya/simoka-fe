@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { verifyAuth } from '@/lib/auth';
 import { User } from '@/data/users';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -16,14 +16,9 @@ export default function AdminSchoolLayout({ children }: { children: React.ReactN
 
   useEffect(() => {
     const checkAuth = async () => {
-      const currentUser = getCurrentUser();
+      const currentUser = await verifyAuth();
 
-      if (!currentUser) {
-        router.push('/login');
-        return;
-      }
-
-      if (currentUser.role !== 'ADMIN_SCHOOL') {
+      if (!currentUser || currentUser.role !== 'SCHOOL_ADMIN') {
         router.push('/login');
         return;
       }
@@ -49,7 +44,7 @@ export default function AdminSchoolLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <Sidebar role="ADMIN_SCHOOL" open={sidebarOpen} onOpenChange={setSidebarOpen} />
+      <Sidebar role="SCHOOL_ADMIN" open={sidebarOpen} onOpenChange={setSidebarOpen} />
       <div className="md:ml-64">
         <Header username={user.username} fullName={user.full_name} role={user.role} onMenuClick={() => setSidebarOpen(true)} />
         <main className="p-4 md:p-6">{children}</main>

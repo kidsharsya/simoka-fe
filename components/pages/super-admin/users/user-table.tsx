@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
-import { User } from '@/data/users';
+import { User } from '@/types/user';
 import { School } from '@/types/school';
 import { getRoleLabel } from './user-form-dialog';
 
@@ -13,6 +13,7 @@ interface UserTableProps {
   schools: School[];
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
+  offset?: number;
 }
 
 function getSchoolName(schoolId: string | null, schools: School[]): string {
@@ -24,7 +25,7 @@ function getRoleBadgeVariant(role: string): 'default' | 'secondary' | 'outline' 
   switch (role) {
     case 'SUPER_ADMIN':
       return 'default';
-    case 'ADMIN_SCHOOL':
+    case 'SCHOOL_ADMIN':
       return 'secondary';
     case 'TEACHER':
       return 'outline';
@@ -33,7 +34,7 @@ function getRoleBadgeVariant(role: string): 'default' | 'secondary' | 'outline' 
   }
 }
 
-export function UserTable({ users, schools, onEdit, onDelete }: UserTableProps) {
+export function UserTable({ users, schools, onEdit, onDelete, offset = 0 }: UserTableProps) {
   if (users.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -58,8 +59,8 @@ export function UserTable({ users, schools, onEdit, onDelete }: UserTableProps) 
         </TableHeader>
         <TableBody>
           {users.map((user, index) => (
-            <TableRow key={user.id}>
-              <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+            <TableRow key={user.user_id}>
+              <TableCell className="text-muted-foreground">{offset + index + 1}</TableCell>
               <TableCell className="font-medium">{user.full_name}</TableCell>
               <TableCell className="text-muted-foreground">{user.email}</TableCell>
               <TableCell>

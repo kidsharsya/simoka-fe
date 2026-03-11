@@ -4,15 +4,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
-import { User } from '@/data/users';
+import { User } from '@/types/user';
 
 interface TeacherTableProps {
   teachers: User[];
   onEdit: (teacher: User) => void;
   onDelete: (teacher: User) => void;
+  offset?: number;
 }
 
-export function TeacherTable({ teachers, onEdit, onDelete }: TeacherTableProps) {
+export function TeacherTable({ teachers, onEdit, onDelete, offset = 0 }: TeacherTableProps) {
   if (teachers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -35,8 +36,8 @@ export function TeacherTable({ teachers, onEdit, onDelete }: TeacherTableProps) 
         </TableHeader>
         <TableBody>
           {teachers.map((teacher, index) => (
-            <TableRow key={teacher.id}>
-              <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+            <TableRow key={teacher.user_id}>
+              <TableCell className="text-muted-foreground">{offset + index + 1}</TableCell>
               <TableCell className="font-medium">{teacher.full_name}</TableCell>
               <TableCell className="text-muted-foreground">{teacher.email}</TableCell>
               <TableCell className="text-center">

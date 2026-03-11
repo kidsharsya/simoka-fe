@@ -4,7 +4,7 @@ export const initialSessions: MeasurementSession[] = [
   // === s1 / c1 — Kelas 1A (6 sesi bulanan) ===
   {
     session_id: 'ms2',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran September 2025 - Kelas 1A',
@@ -14,7 +14,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms3',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran Oktober 2025 - Kelas 1A',
@@ -24,7 +24,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms4',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran November 2025 - Kelas 1A',
@@ -34,7 +34,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms5',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran Desember 2025 - Kelas 1A',
@@ -44,7 +44,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms1',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran Januari 2026 - Kelas 1A',
@@ -54,7 +54,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms6',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c1',
     device_id: 'd3',
     name: 'Pengukuran Februari 2026 - Kelas 1A',
@@ -65,7 +65,7 @@ export const initialSessions: MeasurementSession[] = [
   // === s1 / c2 — Kelas 2A (3 sesi) ===
   {
     session_id: 'ms7',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     device_id: 'd3',
     name: 'Pengukuran Oktober 2025 - Kelas 2A',
@@ -75,7 +75,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms8',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     device_id: 'd3',
     name: 'Pengukuran Desember 2025 - Kelas 2A',
@@ -85,7 +85,7 @@ export const initialSessions: MeasurementSession[] = [
   },
   {
     session_id: 'ms9',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     device_id: 'd3',
     name: 'Pengukuran Februari 2026 - Kelas 2A',

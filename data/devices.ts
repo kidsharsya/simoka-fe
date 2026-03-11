@@ -3,7 +3,10 @@ import { Device } from '@/types/device';
 export const initialDevices: Device[] = [
   {
     device_id: 'd1',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    label: 'Kamera FR Ruang Kelas 1A',
+    is_active: true,
+    last_seen_at: '2026-03-02T07:00:00Z',
     name: 'Kamera FR Ruang Kelas 1A',
     type: 'FACE_RECOGNITION',
     status: 'ONLINE',
@@ -11,7 +14,10 @@ export const initialDevices: Device[] = [
   },
   {
     device_id: 'd2',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    label: 'Kamera FR Ruang UKS',
+    is_active: true,
+    last_seen_at: '2026-02-28T15:30:00Z',
     name: 'Kamera FR Ruang UKS',
     type: 'FACE_RECOGNITION',
     status: 'OFFLINE',
@@ -19,7 +25,10 @@ export const initialDevices: Device[] = [
   },
   {
     device_id: 'd3',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    label: 'IOT 01 - Alat Ukur TB/BB',
+    is_active: true,
+    last_seen_at: '2026-03-02T07:05:00Z',
     name: 'IOT 01 - Alat Ukur TB/BB',
     type: 'MEASUREMENT',
     status: 'ONLINE',
@@ -28,6 +37,9 @@ export const initialDevices: Device[] = [
   {
     device_id: 'd4',
     school_id: 's2',
+    label: 'Kamera FR Lantai 1',
+    is_active: true,
+    last_seen_at: '2026-03-02T06:50:00Z',
     name: 'Kamera FR Lantai 1',
     type: 'FACE_RECOGNITION',
     status: 'ONLINE',
@@ -36,6 +48,9 @@ export const initialDevices: Device[] = [
   {
     device_id: 'd5',
     school_id: 's2',
+    label: 'Kamera FR Lantai 2',
+    is_active: true,
+    last_seen_at: '2026-03-02T06:55:00Z',
     name: 'Kamera FR Lantai 2',
     type: 'FACE_RECOGNITION',
     status: 'ONLINE',
@@ -44,6 +59,9 @@ export const initialDevices: Device[] = [
   {
     device_id: 'd6',
     school_id: 's2',
+    label: 'Alat Ukur TB/BB',
+    is_active: false,
+    last_seen_at: '2026-02-25T10:00:00Z',
     name: 'Alat Ukur TB/BB',
     type: 'MEASUREMENT',
     status: 'OFFLINE',

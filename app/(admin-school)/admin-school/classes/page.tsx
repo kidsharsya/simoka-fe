@@ -1,60 +1,94 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { ClassTable, ClassFormDialog, DeleteClassDialog } from '@/components/pages/admin-school/classes';
 import { getCurrentUser } from '@/lib/auth';
-import { users as allUsers } from '@/data/users';
-import { initialClasses } from '@/data/classes';
-import { Class, CreateClassPayload } from '@/types/class';
+import { getActiveClasses, createClass, updateClass, deleteClass } from '@/lib/classes';
+import { useTeacherOptions } from '@/hooks/use-teacher-options';
+import { Class, CreateClassPayload, UpdateClassPayload } from '@/types/class';
+
+const LIMIT = 20;
 
 export default function ClassPage() {
   const currentUser = getCurrentUser();
   const schoolId = currentUser?.school_id ?? '';
 
-  const schoolClasses = initialClasses.filter((c) => c.school_id === schoolId);
-  const schoolTeachers = allUsers.filter((u) => u.role === 'TEACHER' && u.school_id === schoolId && u.is_active);
+  const { teachers, loading: teachersLoading } = useTeacherOptions(schoolId);
 
-  const [classes, setClasses] = useState<Class[]>(schoolClasses);
+  const [classes, setClasses] = useState<Class[]>([]);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<Class | null>(null);
+  const [formLoading, setFormLoading] = useState(false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletingClass, setDeletingClass] = useState<Class | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
-  function handleCreate(data: CreateClassPayload) {
-    const newClass: Class = {
-      class_id: `c${Date.now()}`,
-      school_id: data.school_id,
-      homeroom_teacher_id: data.homeroom_teacher_id,
-      name: data.name,
-      academic_year: data.academic_year,
-      is_active: true,
-    };
-    setClasses((prev) => [...prev, newClass]);
+  async function fetchClasses(currentOffset = offset) {
+    setLoading(true);
+    try {
+      const res = await getActiveClasses(schoolId, LIMIT, currentOffset);
+      setClasses(res.items);
+      setTotal(res.total);
+    } catch {
+      // handled by apiFetch
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleEdit(data: CreateClassPayload) {
+  useEffect(() => {
+    if (schoolId) fetchClasses(offset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offset, schoolId]);
+
+  async function handleCreate(data: CreateClassPayload) {
+    setFormLoading(true);
+    try {
+      await createClass({ ...data, school_id: schoolId });
+      setFormOpen(false);
+      setOffset(0);
+      await fetchClasses(0);
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
+  }
+
+  async function handleEdit(data: UpdateClassPayload) {
     if (!editingClass) return;
-    setClasses((prev) =>
-      prev.map((c) =>
-        c.class_id === editingClass.class_id
-          ? {
-              ...c,
-              name: data.name,
-              academic_year: data.academic_year,
-              homeroom_teacher_id: data.homeroom_teacher_id,
-            }
-          : c,
-      ),
-    );
+    setFormLoading(true);
+    try {
+      await updateClass(editingClass.class_id, data);
+      setFormOpen(false);
+      await fetchClasses();
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
   }
 
-  function handleDelete(classId: string) {
-    setClasses((prev) => prev.filter((c) => c.class_id !== classId));
+  async function handleDelete(classId: string) {
+    setDeleteLoading(true);
+    try {
+      await deleteClass(classId);
+      setDeleteOpen(false);
+      await fetchClasses();
+    } catch {
+      // silently handled
+    } finally {
+      setDeleteLoading(false);
+    }
   }
 
   function openCreateDialog() {
@@ -87,16 +121,25 @@ export default function ClassPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Daftar Kelas ({classes.length})</CardTitle>
+          <CardTitle>Daftar Kelas ({total})</CardTitle>
         </CardHeader>
         <CardContent>
-          <ClassTable classes={classes} teachers={schoolTeachers} onEdit={openEditDialog} onDelete={openDeleteDialog} />
+          {loading || teachersLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              <ClassTable classes={classes} teachers={teachers} onEdit={openEditDialog} onDelete={openDeleteDialog} offset={offset} />
+              <Pagination total={total} limit={LIMIT} offset={offset} onPageChange={setOffset} />
+            </>
+          )}
         </CardContent>
       </Card>
 
-      <ClassFormDialog open={formOpen} onOpenChange={setFormOpen} classData={editingClass} schoolId={schoolId} teachers={schoolTeachers} onSubmit={editingClass ? handleEdit : handleCreate} />
+      <ClassFormDialog open={formOpen} onOpenChange={setFormOpen} classData={editingClass} teachers={teachers} onCreateSubmit={handleCreate} onEditSubmit={handleEdit} loading={formLoading} />
 
-      <DeleteClassDialog open={deleteOpen} onOpenChange={setDeleteOpen} classData={deletingClass} onConfirm={handleDelete} />
+      <DeleteClassDialog open={deleteOpen} onOpenChange={setDeleteOpen} classData={deletingClass} onConfirm={handleDelete} loading={deleteLoading} />
     </div>
   );
 }

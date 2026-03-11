@@ -2,21 +2,21 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { User } from '@/data/users';
+import { User } from '@/types/user';
 
 interface DeleteUserDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
   onConfirm: (userId: string) => void;
+  loading?: boolean;
 }
 
-export function DeleteUserDialog({ open, onOpenChange, user, onConfirm }: DeleteUserDialogProps) {
+export function DeleteUserDialog({ open, onOpenChange, user, onConfirm, loading }: DeleteUserDialogProps) {
   if (!user) return null;
 
   function handleConfirm() {
-    onConfirm(user!.id);
-    onOpenChange(false);
+    onConfirm(user!.user_id);
   }
 
   return (
@@ -33,8 +33,8 @@ export function DeleteUserDialog({ open, onOpenChange, user, onConfirm }: Delete
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
-            Hapus
+          <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+            {loading ? 'Menghapus...' : 'Hapus'}
           </Button>
         </DialogFooter>
       </DialogContent>

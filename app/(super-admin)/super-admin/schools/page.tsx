@@ -1,39 +1,87 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { SchoolTable, SchoolFormDialog, DeleteSchoolDialog } from '@/components/pages/super-admin/schools';
-import { initialSchools } from '@/data/schools';
+import { getSchools, createSchool, updateSchool, deleteSchool } from '@/lib/schools';
 import { School, CreateSchoolPayload } from '@/types/school';
 
+const LIMIT = 20;
+
 export default function SchoolsPage() {
-  const [schools, setSchools] = useState<School[]>(initialSchools);
+  const [schools, setSchools] = useState<School[]>([]);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingSchool, setEditingSchool] = useState<School | null>(null);
+  const [formLoading, setFormLoading] = useState(false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletingSchool, setDeletingSchool] = useState<School | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
-  function handleCreate(data: CreateSchoolPayload) {
-    const newSchool: School = {
-      school_id: `s${Date.now()}`,
-      name: data.name,
-      address: data.address,
-      is_active: true,
-    };
-    setSchools((prev) => [...prev, newSchool]);
+  async function fetchSchools(currentOffset = offset) {
+    setLoading(true);
+    try {
+      const res = await getSchools(LIMIT, currentOffset);
+      setSchools(res.items);
+      setTotal(res.total);
+    } catch {
+      // API error handled by apiFetch (auto-redirect on 401)
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleEdit(data: CreateSchoolPayload) {
+  useEffect(() => {
+    fetchSchools(offset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offset]);
+
+  async function handleCreate(data: CreateSchoolPayload) {
+    setFormLoading(true);
+    try {
+      await createSchool(data);
+      setFormOpen(false);
+      setOffset(0);
+      await fetchSchools(0);
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
+  }
+
+  async function handleEdit(data: CreateSchoolPayload) {
     if (!editingSchool) return;
-    setSchools((prev) => prev.map((s) => (s.school_id === editingSchool.school_id ? { ...s, name: data.name, address: data.address } : s)));
+    setFormLoading(true);
+    try {
+      await updateSchool(editingSchool.school_id, data);
+      setFormOpen(false);
+      await fetchSchools();
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
   }
 
-  function handleDelete(schoolId: string) {
-    setSchools((prev) => prev.filter((s) => s.school_id !== schoolId));
+  async function handleDelete(schoolId: string) {
+    setDeleteLoading(true);
+    try {
+      await deleteSchool(schoolId);
+      setDeleteOpen(false);
+      await fetchSchools();
+    } catch {
+      // silently handled
+    } finally {
+      setDeleteLoading(false);
+    }
   }
 
   function openCreateDialog() {
@@ -66,16 +114,25 @@ export default function SchoolsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Daftar Sekolah ({schools.length})</CardTitle>
+          <CardTitle>Daftar Sekolah ({total})</CardTitle>
         </CardHeader>
         <CardContent>
-          <SchoolTable schools={schools} onEdit={openEditDialog} onDelete={openDeleteDialog} />
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              <SchoolTable schools={schools} onEdit={openEditDialog} onDelete={openDeleteDialog} offset={offset} />
+              <Pagination total={total} limit={LIMIT} offset={offset} onPageChange={setOffset} />
+            </>
+          )}
         </CardContent>
       </Card>
 
-      <SchoolFormDialog open={formOpen} onOpenChange={setFormOpen} school={editingSchool} onSubmit={editingSchool ? handleEdit : handleCreate} />
+      <SchoolFormDialog open={formOpen} onOpenChange={setFormOpen} school={editingSchool} onSubmit={editingSchool ? handleEdit : handleCreate} loading={formLoading} />
 
-      <DeleteSchoolDialog open={deleteOpen} onOpenChange={setDeleteOpen} school={deletingSchool} onConfirm={handleDelete} />
+      <DeleteSchoolDialog open={deleteOpen} onOpenChange={setDeleteOpen} school={deletingSchool} onConfirm={handleDelete} loading={deleteLoading} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { verifyAuth } from '@/lib/auth';
 import { User } from '@/data/users';
 import { Sidebar } from '@/components/dashboard/sidebar';
 import { Header } from '@/components/dashboard/header';
@@ -16,14 +16,9 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
 
   useEffect(() => {
     const checkAuth = async () => {
-      const currentUser = getCurrentUser();
+      const currentUser = await verifyAuth();
 
-      if (!currentUser) {
-        router.push('/login');
-        return;
-      }
-
-      if (currentUser.role !== 'SUPER_ADMIN') {
+      if (!currentUser || currentUser.role !== 'SUPER_ADMIN') {
         router.push('/login');
         return;
       }

@@ -1,19 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User } from '@/data/users';
-import { CreateTeacherPayload } from '@/types/user';
+import { User, CreateUserPayload, UpdateUserPayload } from '@/types/user';
 
 interface TeacherFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   teacher: User | null;
-  onSubmit: (data: CreateTeacherPayload) => void;
+  onCreateSubmit: (data: CreateUserPayload) => void;
+  onEditSubmit: (data: UpdateUserPayload) => void;
+  loading?: boolean;
 }
 
 interface FormErrors {
@@ -23,7 +24,7 @@ interface FormErrors {
   confirm_password?: string;
 }
 
-export function TeacherFormDialog({ open, onOpenChange, teacher, onSubmit }: TeacherFormDialogProps) {
+export function TeacherFormDialog({ open, onOpenChange, teacher, onCreateSubmit, onEditSubmit, loading }: TeacherFormDialogProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,22 +35,18 @@ export function TeacherFormDialog({ open, onOpenChange, teacher, onSubmit }: Tea
 
   const isEdit = teacher !== null;
 
-  function resetForm() {
-    setFullName(teacher?.full_name ?? '');
-    setEmail(teacher?.email ?? '');
-    setPassword('');
-    setConfirmPassword('');
-    setShowPassword(false);
-    setShowConfirmPassword(false);
-    setErrors({});
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      resetForm();
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFullName(teacher?.full_name ?? '');
+      setEmail(teacher?.email ?? '');
+      setPassword('');
+      setConfirmPassword('');
+      setShowPassword(false);
+      setShowConfirmPassword(false);
+      setErrors({});
     }
-    onOpenChange(nextOpen);
-  }
+  }, [open, teacher]);
 
   function validate(): boolean {
     const newErrors: FormErrors = {};
@@ -94,17 +91,26 @@ export function TeacherFormDialog({ open, onOpenChange, teacher, onSubmit }: Tea
 
     if (!validate()) return;
 
-    onSubmit({
-      full_name: fullName.trim(),
-      email: email.trim(),
-      password: password,
-    });
-
-    handleOpenChange(false);
+    if (isEdit) {
+      const payload: UpdateUserPayload = {
+        full_name: fullName.trim(),
+        email: email.trim(),
+      };
+      if (password) payload.password = password;
+      onEditSubmit(payload);
+    } else {
+      onCreateSubmit({
+        full_name: fullName.trim(),
+        email: email.trim(),
+        password: password,
+        role: 'TEACHER',
+        school_id: null,
+      });
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Guru' : 'Tambah Guru'}</DialogTitle>
@@ -163,10 +169,12 @@ export function TeacherFormDialog({ open, onOpenChange, teacher, onSubmit }: Tea
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
-            <Button type="submit">{isEdit ? 'Simpan Perubahan' : 'Tambah Guru'}</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Tambah Guru'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

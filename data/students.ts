@@ -153,8 +153,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st16',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Olivia Rahma',
     nisn: '0012345016',
     gender: 'P',
@@ -163,8 +163,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st17',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Putra Ramadhan',
     nisn: '0012345017',
     gender: 'L',
@@ -173,7 +173,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st18',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Qonita Azzahra',
     nisn: '0012345018',
@@ -183,8 +183,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st19',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Rizky Maulana',
     nisn: '0012345019',
     gender: 'L',
@@ -193,7 +193,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st20',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Sinta Maharani',
     nisn: '0012345020',
@@ -254,8 +254,8 @@ export const initialStudents: Student[] = [
   // === Tambahan siswa s1/c1 ===
   {
     student_id: 'st26',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Anisa Widya',
     nisn: '0012345026',
     gender: 'P',
@@ -264,8 +264,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st27',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Bagus Setiawan',
     nisn: '0012345027',
     gender: 'L',
@@ -274,8 +274,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st28',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Cantika Putri',
     nisn: '0012345028',
     gender: 'P',
@@ -284,8 +284,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st29',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Doni Saputra',
     nisn: '0012345029',
     gender: 'L',
@@ -294,8 +294,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st30',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Elif Nurjanah',
     nisn: '0012345030',
     gender: 'P',
@@ -304,8 +304,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st31',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Galih Pratama',
     nisn: '0012345031',
     gender: 'L',
@@ -314,8 +314,8 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st32',
-    school_id: 's1',
-    class_id: 'c1',
+    school_id: '11111111-1111-4111-8111-111111111111',
+    class_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
     full_name: 'Hana Fitriyah',
     nisn: '0012345032',
     gender: 'P',
@@ -325,7 +325,7 @@ export const initialStudents: Student[] = [
   // === Tambahan siswa s1/c2 ===
   {
     student_id: 'st33',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Irfan Maulana',
     nisn: '0012345033',
@@ -335,7 +335,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st34',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Jasmine Aulia',
     nisn: '0012345034',
@@ -345,7 +345,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st35',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Kevin Darmawan',
     nisn: '0012345035',
@@ -355,7 +355,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st36',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Laila Rahmawati',
     nisn: '0012345036',
@@ -365,7 +365,7 @@ export const initialStudents: Student[] = [
   },
   {
     student_id: 'st37',
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     class_id: 'c2',
     full_name: 'Muhamad Arif',
     nisn: '0012345037',

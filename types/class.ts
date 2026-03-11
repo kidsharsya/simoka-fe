@@ -15,9 +15,9 @@ export interface CreateClassPayload {
 }
 
 export interface UpdateClassPayload {
-  school_id: string;
-  homeroom_teacher_id: string | null;
-  name: string;
-  academic_year: string;
-  is_active: boolean;
+  school_id?: string;
+  homeroom_teacher_id?: string | null;
+  name?: string;
+  academic_year?: string;
+  is_active?: boolean;
 }

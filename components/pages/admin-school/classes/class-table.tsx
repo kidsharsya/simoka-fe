@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
-import { User } from '@/data/users';
+import { User } from '@/types/user';
 import { Class } from '@/types/class';
 
 interface ClassTableProps {
@@ -12,14 +12,15 @@ interface ClassTableProps {
   teachers: User[];
   onEdit: (classData: Class) => void;
   onDelete: (classData: Class) => void;
+  offset?: number;
 }
 
 function getTeacherName(teacherId: string | null, teachers: User[]): string {
   if (!teacherId) return '-';
-  return teachers.find((t) => t.id === teacherId)?.full_name ?? '-';
+  return teachers.find((t) => t.user_id === teacherId)?.full_name ?? '-';
 }
 
-export function ClassTable({ classes, teachers, onEdit, onDelete }: ClassTableProps) {
+export function ClassTable({ classes, teachers, onEdit, onDelete, offset = 0 }: ClassTableProps) {
   if (classes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -44,7 +45,7 @@ export function ClassTable({ classes, teachers, onEdit, onDelete }: ClassTablePr
         <TableBody>
           {classes.map((cls, index) => (
             <TableRow key={cls.class_id}>
-              <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+              <TableCell className="text-muted-foreground">{offset + index + 1}</TableCell>
               <TableCell className="font-medium">{cls.name}</TableCell>
               <TableCell className="text-muted-foreground">{cls.academic_year}</TableCell>
               <TableCell className="text-muted-foreground">{getTeacherName(cls.homeroom_teacher_id, teachers)}</TableCell>

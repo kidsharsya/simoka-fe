@@ -2,21 +2,21 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { User } from '@/data/users';
+import { User } from '@/types/user';
 
 interface DeleteTeacherDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   teacher: User | null;
   onConfirm: (userId: string) => void;
+  loading?: boolean;
 }
 
-export function DeleteTeacherDialog({ open, onOpenChange, teacher, onConfirm }: DeleteTeacherDialogProps) {
+export function DeleteTeacherDialog({ open, onOpenChange, teacher, onConfirm, loading }: DeleteTeacherDialogProps) {
   if (!teacher) return null;
 
   function handleConfirm() {
-    onConfirm(teacher!.id);
-    onOpenChange(false);
+    onConfirm(teacher!.user_id);
   }
 
   return (
@@ -33,8 +33,8 @@ export function DeleteTeacherDialog({ open, onOpenChange, teacher, onConfirm }: 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Batal
           </Button>
-          <Button variant="destructive" onClick={handleConfirm}>
-            Hapus
+          <Button variant="destructive" onClick={handleConfirm} disabled={loading}>
+            {loading ? 'Menghapus...' : 'Hapus'}
           </Button>
         </DialogFooter>
       </DialogContent>

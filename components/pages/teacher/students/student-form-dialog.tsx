@@ -1,20 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Student, Gender, CreateStudentPayload } from '@/types/student';
+import { Loader2 } from 'lucide-react';
+import { Student, Gender, CreateStudentPayload, UpdateStudentPayload } from '@/types/student';
 
 interface StudentFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   student: Student | null;
-  schoolId: string;
-  classId: string;
-  onSubmit: (data: CreateStudentPayload) => void;
+  onCreateSubmit: (data: CreateStudentPayload) => void;
+  onEditSubmit: (data: UpdateStudentPayload) => void;
+  loading?: boolean;
 }
 
 const GENDER_OPTIONS: { value: Gender; label: string }[] = [
@@ -29,7 +30,7 @@ interface FormErrors {
   birth_date?: string;
 }
 
-export function StudentFormDialog({ open, onOpenChange, student, schoolId, classId, onSubmit }: StudentFormDialogProps) {
+export function StudentFormDialog({ open, onOpenChange, student, onCreateSubmit, onEditSubmit, loading }: StudentFormDialogProps) {
   const [fullName, setFullName] = useState('');
   const [nisn, setNisn] = useState('');
   const [gender, setGender] = useState<Gender | ''>('');
@@ -38,20 +39,16 @@ export function StudentFormDialog({ open, onOpenChange, student, schoolId, class
 
   const isEdit = student !== null;
 
-  function resetForm() {
-    setFullName(student?.full_name ?? '');
-    setNisn(student?.nisn ?? '');
-    setGender(student?.gender ?? '');
-    setBirthDate(student?.birth_date ?? '');
-    setErrors({});
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      resetForm();
+  useEffect(() => {
+    if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFullName(student?.full_name ?? '');
+      setNisn(student?.nisn ?? '');
+      setGender(student?.gender ?? '');
+      setBirthDate(student?.birth_date ?? '');
+      setErrors({});
     }
-    onOpenChange(nextOpen);
-  }
+  }, [open, student]);
 
   function validate(): boolean {
     const newErrors: FormErrors = {};
@@ -83,20 +80,22 @@ export function StudentFormDialog({ open, onOpenChange, student, schoolId, class
 
     if (!validate()) return;
 
-    onSubmit({
-      school_id: schoolId,
-      class_id: classId,
+    const payload = {
       full_name: fullName.trim(),
       nisn: nisn.trim(),
       gender: gender as Gender,
       birth_date: birthDate,
-    });
+    };
 
-    handleOpenChange(false);
+    if (isEdit) {
+      onEditSubmit(payload);
+    } else {
+      onCreateSubmit(payload as CreateStudentPayload);
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Siswa' : 'Tambah Siswa'}</DialogTitle>
@@ -142,10 +141,13 @@ export function StudentFormDialog({ open, onOpenChange, student, schoolId, class
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Batal
             </Button>
-            <Button type="submit">{isEdit ? 'Simpan Perubahan' : 'Tambah Siswa'}</Button>
+            <Button type="submit" disabled={loading}>
+              {loading && <Loader2 className="size-4 animate-spin" />}
+              {isEdit ? 'Simpan Perubahan' : 'Tambah Siswa'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

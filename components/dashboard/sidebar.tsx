@@ -26,7 +26,7 @@ const menuByRole: Record<UserRole, MenuItem[]> = {
     { label: 'Kelola Pengguna', href: '/super-admin/users', icon: Users },
     { label: 'Perangkat IOT', href: '/super-admin/devices', icon: Settings },
   ],
-  ADMIN_SCHOOL: [
+  SCHOOL_ADMIN: [
     { label: 'Dashboard', href: '/admin-school/dashboard', icon: LayoutDashboard },
     { label: 'Kelola Guru', href: '/admin-school/teachers', icon: Users },
     { label: 'Kelola Kelas', href: '/admin-school/classes', icon: School },

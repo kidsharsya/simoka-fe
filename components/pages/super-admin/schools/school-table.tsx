@@ -10,9 +10,10 @@ interface SchoolTableProps {
   schools: School[];
   onEdit: (school: School) => void;
   onDelete: (school: School) => void;
+  offset?: number;
 }
 
-export function SchoolTable({ schools, onEdit, onDelete }: SchoolTableProps) {
+export function SchoolTable({ schools, onEdit, onDelete, offset = 0 }: SchoolTableProps) {
   if (schools.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -36,7 +37,7 @@ export function SchoolTable({ schools, onEdit, onDelete }: SchoolTableProps) {
         <TableBody>
           {schools.map((school, index) => (
             <TableRow key={school.school_id}>
-              <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+              <TableCell className="text-muted-foreground">{offset + index + 1}</TableCell>
               <TableCell className="font-medium">{school.name}</TableCell>
               <TableCell className="text-muted-foreground">{school.address}</TableCell>
               <TableCell className="text-center">

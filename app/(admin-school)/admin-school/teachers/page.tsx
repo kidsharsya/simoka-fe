@@ -1,61 +1,91 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { TeacherTable, TeacherFormDialog, DeleteTeacherDialog } from '@/components/pages/admin-school/teacher';
 import { getCurrentUser } from '@/lib/auth';
-import { users as allUsers, User } from '@/data/users';
-import { CreateTeacherPayload } from '@/types/user';
+import { getUsers, createUser, updateUser, deleteUser } from '@/lib/users';
+import { User, CreateUserPayload, UpdateUserPayload } from '@/types/user';
+
+const LIMIT = 20;
 
 export default function TeachersPage() {
   const currentUser = getCurrentUser();
   const schoolId = currentUser?.school_id ?? '';
 
-  const initialTeachers = allUsers.filter((u) => u.role === 'TEACHER' && u.school_id === schoolId);
-
-  const [teachers, setTeachers] = useState<User[]>(initialTeachers);
+  const [teachers, setTeachers] = useState<User[]>([]);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<User | null>(null);
+  const [formLoading, setFormLoading] = useState(false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletingTeacher, setDeletingTeacher] = useState<User | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
-  function handleCreate(data: CreateTeacherPayload) {
-    const newTeacher: User = {
-      id: `t${Date.now()}`,
-      school_id: schoolId,
-      class_id: null,
-      username: data.email.split('@')[0],
-      email: data.email,
-      full_name: data.full_name,
-      password: data.password,
-      role: 'TEACHER',
-      is_active: true,
-    };
-    setTeachers((prev) => [...prev, newTeacher]);
+  async function fetchTeachers(currentOffset = offset) {
+    setLoading(true);
+    try {
+      const res = await getUsers(LIMIT, currentOffset, { role: 'TEACHER', school_id: schoolId });
+      setTeachers(res.items);
+      setTotal(res.total);
+    } catch {
+      // handled by apiFetch
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleEdit(data: CreateTeacherPayload) {
+  useEffect(() => {
+    if (schoolId) fetchTeachers(offset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offset, schoolId]);
+
+  async function handleCreate(data: CreateUserPayload) {
+    setFormLoading(true);
+    try {
+      await createUser({ ...data, role: 'TEACHER', school_id: schoolId });
+      setFormOpen(false);
+      setOffset(0);
+      await fetchTeachers(0);
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
+  }
+
+  async function handleEdit(data: UpdateUserPayload) {
     if (!editingTeacher) return;
-    setTeachers((prev) =>
-      prev.map((t) =>
-        t.id === editingTeacher.id
-          ? {
-              ...t,
-              full_name: data.full_name,
-              email: data.email,
-              ...(data.password ? { password: data.password } : {}),
-            }
-          : t,
-      ),
-    );
+    setFormLoading(true);
+    try {
+      await updateUser(editingTeacher.user_id, data);
+      setFormOpen(false);
+      await fetchTeachers();
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
   }
 
-  function handleDelete(userId: string) {
-    setTeachers((prev) => prev.filter((t) => t.id !== userId));
+  async function handleDelete(userId: string) {
+    setDeleteLoading(true);
+    try {
+      await deleteUser(userId);
+      setDeleteOpen(false);
+      await fetchTeachers();
+    } catch {
+      // silently handled
+    } finally {
+      setDeleteLoading(false);
+    }
   }
 
   function openCreateDialog() {
@@ -88,16 +118,25 @@ export default function TeachersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Daftar Guru ({teachers.length})</CardTitle>
+          <CardTitle>Daftar Guru ({total})</CardTitle>
         </CardHeader>
         <CardContent>
-          <TeacherTable teachers={teachers} onEdit={openEditDialog} onDelete={openDeleteDialog} />
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              <TeacherTable teachers={teachers} onEdit={openEditDialog} onDelete={openDeleteDialog} offset={offset} />
+              <Pagination total={total} limit={LIMIT} offset={offset} onPageChange={setOffset} />
+            </>
+          )}
         </CardContent>
       </Card>
 
-      <TeacherFormDialog open={formOpen} onOpenChange={setFormOpen} teacher={editingTeacher} onSubmit={editingTeacher ? handleEdit : handleCreate} />
+      <TeacherFormDialog open={formOpen} onOpenChange={setFormOpen} teacher={editingTeacher} onCreateSubmit={handleCreate} onEditSubmit={handleEdit} loading={formLoading} />
 
-      <DeleteTeacherDialog open={deleteOpen} onOpenChange={setDeleteOpen} teacher={deletingTeacher} onConfirm={handleDelete} />
+      <DeleteTeacherDialog open={deleteOpen} onOpenChange={setDeleteOpen} teacher={deletingTeacher} onConfirm={handleDelete} loading={deleteLoading} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Heart, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { login, getDashboardPath } from '@/lib/auth';
+import { ApiError } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,16 +24,20 @@ export default function LoginPage() {
     setError('');
     setIsLoading(true);
 
-    // Simulate loading
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const user = login(email, password);
-
-    if (user) {
+    try {
+      const user = await login(email, password);
       const dashboardPath = getDashboardPath(user.role);
       router.push(dashboardPath);
-    } else {
-      setError('Email atau password salah');
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.status === 401) {
+          setError('Email atau password salah');
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError('Terjadi kesalahan jaringan. Silakan coba lagi.');
+      }
       setIsLoading(false);
     }
   };

@@ -2,7 +2,7 @@ import { School } from '@/types/school';
 
 export const initialSchools: School[] = [
   {
-    school_id: 's1',
+    school_id: '11111111-1111-4111-8111-111111111111',
     name: 'SD Negeri 1 Surakarta',
     address: 'Jl. Slamet Riyadi No. 100, Surakarta, Jawa Tengah',
     is_active: true,

@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import { StudentTable, StudentFormDialog, DeleteStudentDialog } from '@/components/pages/admin-school/students';
 import { getCurrentUser } from '@/lib/auth';
-import { initialStudents } from '@/data/students';
-import { initialClasses } from '@/data/classes';
-import { Student, CreateStudentPayload } from '@/types/student';
+import { getActiveStudents, createStudent, updateStudent, deleteStudent } from '@/lib/students';
+import { useClassOptions } from '@/hooks/use-class-options';
+import { Student, CreateStudentPayload, UpdateStudentPayload } from '@/types/student';
 
 const LIMIT = 20;
 
@@ -17,59 +17,77 @@ export default function StudentsPage() {
   const currentUser = getCurrentUser();
   const schoolId = currentUser?.school_id ?? '';
 
-  const schoolClasses = initialClasses.filter((c) => c.school_id === schoolId && c.is_active);
+  const { classes, loading: classesLoading } = useClassOptions(schoolId);
 
-  const schoolStudentsInit = initialStudents.filter((s) => s.school_id === schoolId);
-  const [students, setStudents] = useState<Student[]>(schoolStudentsInit);
-
+  const [students, setStudents] = useState<Student[]>([]);
+  const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
-
-  const paginatedStudents = useMemo(() => students.slice(offset, offset + LIMIT), [students, offset]);
+  const [loading, setLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [formLoading, setFormLoading] = useState(false);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
-  function handleCreate(data: CreateStudentPayload) {
-    const newStudent: Student = {
-      student_id: `st${Date.now()}`,
-      school_id: data.school_id,
-      class_id: data.class_id,
-      full_name: data.full_name,
-      nisn: data.nisn,
-      gender: data.gender,
-      birth_date: data.birth_date,
-      is_active: true,
-    };
-    setStudents((prev) => [...prev, newStudent]);
+  async function fetchStudents(currentOffset = offset) {
+    setLoading(true);
+    try {
+      const res = await getActiveStudents(schoolId, LIMIT, currentOffset);
+      setStudents(res.items);
+      setTotal(res.total);
+    } catch {
+      // handled by apiFetch
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleEdit(data: CreateStudentPayload) {
+  useEffect(() => {
+    if (schoolId) fetchStudents(offset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offset, schoolId]);
+
+  async function handleCreate(data: CreateStudentPayload) {
+    setFormLoading(true);
+    try {
+      await createStudent({ ...data, school_id: schoolId });
+      setFormOpen(false);
+      setOffset(0);
+      await fetchStudents(0);
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
+  }
+
+  async function handleEdit(data: UpdateStudentPayload) {
     if (!editingStudent) return;
-    setStudents((prev) =>
-      prev.map((s) =>
-        s.student_id === editingStudent.student_id
-          ? {
-              ...s,
-              full_name: data.full_name,
-              nisn: data.nisn,
-              gender: data.gender,
-              birth_date: data.birth_date,
-              class_id: data.class_id,
-            }
-          : s,
-      ),
-    );
+    setFormLoading(true);
+    try {
+      await updateStudent(editingStudent.student_id, data);
+      setFormOpen(false);
+      await fetchStudents();
+    } catch {
+      // silently handled
+    } finally {
+      setFormLoading(false);
+    }
   }
 
-  function handleDelete(studentId: string) {
-    setStudents((prev) => prev.filter((s) => s.student_id !== studentId));
-    // Reset offset if current page becomes empty
-    const newTotal = students.length - 1;
-    if (offset >= newTotal && offset > 0) {
-      setOffset(Math.max(0, offset - LIMIT));
+  async function handleDelete(studentId: string) {
+    setDeleteLoading(true);
+    try {
+      await deleteStudent(studentId);
+      setDeleteOpen(false);
+      await fetchStudents();
+    } catch {
+      // silently handled
+    } finally {
+      setDeleteLoading(false);
     }
   }
 
@@ -103,17 +121,25 @@ export default function StudentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Daftar Siswa ({students.length})</CardTitle>
+          <CardTitle>Daftar Siswa ({total})</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <StudentTable students={paginatedStudents} classes={schoolClasses} offset={offset} onEdit={openEditDialog} onDelete={openDeleteDialog} />
-          <Pagination total={students.length} limit={LIMIT} offset={offset} onPageChange={setOffset} />
+        <CardContent>
+          {loading || classesLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              <StudentTable students={students} classes={classes} offset={offset} onEdit={openEditDialog} onDelete={openDeleteDialog} />
+              <Pagination total={total} limit={LIMIT} offset={offset} onPageChange={setOffset} />
+            </>
+          )}
         </CardContent>
       </Card>
 
-      <StudentFormDialog open={formOpen} onOpenChange={setFormOpen} student={editingStudent} schoolId={schoolId} classes={schoolClasses} onSubmit={editingStudent ? handleEdit : handleCreate} />
+      <StudentFormDialog open={formOpen} onOpenChange={setFormOpen} student={editingStudent} classes={classes} onCreateSubmit={handleCreate} onEditSubmit={handleEdit} loading={formLoading} />
 
-      <DeleteStudentDialog open={deleteOpen} onOpenChange={setDeleteOpen} student={deletingStudent} onConfirm={handleDelete} />
+      <DeleteStudentDialog open={deleteOpen} onOpenChange={setDeleteOpen} student={deletingStudent} onConfirm={handleDelete} loading={deleteLoading} />
     </div>
   );
 }

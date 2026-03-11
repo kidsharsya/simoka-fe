@@ -3,7 +3,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, UserCheck, UserX } from 'lucide-react';
 import { Class } from '@/types/class';
 import { Student, getGenderLabel } from '@/types/student';
 
@@ -44,6 +44,7 @@ export function StudentTable({ students, classes, offset, onEdit, onDelete }: St
             <TableHead>Kelas</TableHead>
             <TableHead className="w-28">Jenis Kelamin</TableHead>
             <TableHead>Tanggal Lahir</TableHead>
+            <TableHead className="w-28 text-center">Face Template</TableHead>
             <TableHead className="w-24 text-center">Status</TableHead>
             <TableHead className="w-28 text-center">Aksi</TableHead>
           </TableRow>
@@ -57,6 +58,12 @@ export function StudentTable({ students, classes, offset, onEdit, onDelete }: St
               <TableCell className="text-muted-foreground">{getClassName(student.class_id, classes)}</TableCell>
               <TableCell className="text-muted-foreground">{getGenderLabel(student.gender)}</TableCell>
               <TableCell className="text-muted-foreground">{formatDate(student.birth_date)}</TableCell>
+              <TableCell className="text-center">
+                <div className="flex items-center justify-center gap-1.5">
+                  {student.has_face_template ? <UserCheck className="size-4 text-green-600" /> : <UserX className="size-4 text-muted-foreground" />}
+                  <span className="text-sm text-muted-foreground">{student.face_template_count ?? 0}</span>
+                </div>
+              </TableCell>
               <TableCell className="text-center">
                 <Badge variant={student.is_active ? 'default' : 'secondary'}>{student.is_active ? 'Aktif' : 'Nonaktif'}</Badge>
               </TableCell>

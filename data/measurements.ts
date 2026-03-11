@@ -26,7 +26,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: September 2025 ──
   {
     id: 'ms2',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2025-09-16',
@@ -47,7 +47,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: Oktober 2025 ──
   {
     id: 'ms3',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2025-10-14',
@@ -68,7 +68,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: November 2025 ──
   {
     id: 'ms4',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2025-11-18',
@@ -89,7 +89,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: Desember 2025 (st28 absent) ──
   {
     id: 'ms5',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2025-12-09',
@@ -110,7 +110,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: Januari 2026 ──
   {
     id: 'ms1',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2026-01-20',
@@ -131,7 +131,7 @@ const sessionData: SessionData[] = [
   // ── s1/c1: Februari 2026 ──
   {
     id: 'ms6',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c1',
     deviceId: 'd3',
     date: '2026-02-17',
@@ -152,7 +152,7 @@ const sessionData: SessionData[] = [
   // ── s1/c2: Oktober 2025 ──
   {
     id: 'ms7',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c2',
     deviceId: 'd3',
     date: '2025-10-15',
@@ -170,7 +170,7 @@ const sessionData: SessionData[] = [
   // ── s1/c2: Desember 2025 ──
   {
     id: 'ms8',
-    schoolId: 's1',
+    schoolId: '11111111-1111-4111-8111-111111111111',
     classId: 'c2',
     deviceId: 'd3',
     date: '2025-12-10',
